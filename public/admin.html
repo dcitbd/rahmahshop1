@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>এডমিন প্যানেল — Rahmah Shop</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Luxury Admin Preloader -->
+  <div id="rahmahPreloader" class="rahmah-preloader" aria-label="Loading">
+    <div class="preloader-emblem">
+      <div class="preloader-ring-outer"></div>
+      <img src="assets/images/logo.jpg" alt="Rahmah Shop" class="preloader-logo">
+    </div>
+    <div class="preloader-brand">RAHMAH SHOP</div>
+    <div class="preloader-sub">এডমিন কন্ট্রোল প্যানেল লোড হচ্ছে...</div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="adminToastContainer" style="position:fixed;top:20px;right:20px;z-index:1100;min-width:260px;"></div>
+
+  <!-- ==================== Admin Login Screen ==================== -->
+  <div id="loginScreen" class="admin-login-screen">
+    <div class="admin-login-card text-center">
+      <img src="assets/images/logo.jpg" alt="Rahmah Shop" class="admin-login-logo mb-3">
+      <h4 class="fw-bold mb-1" style="color: var(--primary-dark)">Rahmah Shop এডমিন</h4>
+      <p class="text-muted small mb-4">প্রোডাক্ট, ভেরিয়েন্ট ও অর্ডার ম্যানেজ করতে লগইন করুন</p>
+
+      <form id="adminLoginForm" class="text-start">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">এডমিন পাসওয়ার্ড</label>
+          <input type="password" id="adminPassInput" class="form-control form-control-lg" placeholder="পাসওয়ার্ড লিখুন..." required>
+        </div>
+        <div id="loginError" class="alert alert-danger py-2 small d-none">
+          পাসওয়ার্ড সঠিক নয়, অথবা Cloudflare-এর ADMIN_PASSWORD সেট করা হয়নি।
+        </div>
+        <p class="small text-muted mb-3">নিরাপত্তার জন্য এডমিন পাসওয়ার্ড Cloudflare Worker-এর Variables and Secrets-এ সেট করা থাকে।</p>
+        <button type="submit" class="btn btn-emerald btn-lg w-100 mb-3">
+          <i class="fa-solid fa-right-to-bracket me-2"></i>লগইন করুন
+        </button>
+        <div class="text-center">
+          <a href="index.html" class="small text-decoration-none text-muted">
+            <i class="fa-solid fa-arrow-left me-1"></i>স্টোরে ফিরে যান
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Main Admin Shell ==================== -->
+  <div id="adminShell" class="admin-shell d-none">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom border-light border-opacity-25">
+        <img src="assets/images/logo.jpg" width="46" height="46" class="rounded-circle border border-warning" alt="Logo">
+        <div>
+          <div class="fw-bold">Rahmah Shop</div>
+          <small class="opacity-75">Admin Panel</small>
+        </div>
+      </div>
+
+      <div class="admin-nav-list flex-grow-1">
+        <button type="button" class="admin-nav-btn active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-line"></i> ড্যাশবোর্ড ও গ্রাফ
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="products">
+          <i class="fa-solid fa-shirt"></i> প্রোডাক্ট ম্যানেজমেন্ট
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="orders">
+          <i class="fa-solid fa-cart-flatbed"></i> অর্ডার ম্যানেজমেন্ট
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="settings">
+          <i class="fa-solid fa-gear"></i> সেটিংস ও ব্যাকআপ
+        </button>
+      </div>
+
+      <div class="pt-3 border-top border-light border-opacity-25 d-grid gap-2 mt-3">
+        <a href="index.html" target="_blank" class="btn btn-outline-light btn-sm">
+          <i class="fa-solid fa-store me-1"></i>লাইভ স্টোর দেখুন
+        </a>
+        <button type="button" id="adminLogoutBtn" class="btn btn-danger btn-sm">
+          <i class="fa-solid fa-right-from-bracket me-1"></i>লগআউট
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h5 class="mb-0 fw-bold" style="color: var(--primary-dark)">স্টোর কন্ট্রোল প্যানেল</h5>
+          <small class="text-muted">প্রোডাক্ট, ডাইনামিক ক্যাটাগরি, ভেরিয়েন্ট, অর্ডার ও অ্যানালিটিক্স</small>
+        </div>
+        <span id="syncStatusBadge" class="sync-pill"></span>
+      </div>
+
+      <!-- TAB 1: Detailed Dashboard with Charts -->
+      <section id="tab-dashboard" class="admin-tab-pane">
+        <!-- Row 1: Primary KPIs -->
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">মোট প্রোডাক্ট</div>
+                <div id="kpiTotalProducts" class="kpi-digital-val">0</div>
+                <small id="kpiActiveProductsSub" class="text-success">0 পাবলিশড</small>
+              </div>
+              <div class="kpi-icon bg-success-subtle text-success"><i class="fa-solid fa-shirt"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">মোট অর্ডার</div>
+                <div id="kpiTotalOrders" class="kpi-digital-val">0</div>
+                <small id="kpiDeliveredOrdersSub" class="text-primary">0 ডেলিভারি সম্পন্ন</small>
+              </div>
+              <div class="kpi-icon bg-primary-subtle text-primary"><i class="fa-solid fa-bag-shopping"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">পেন্ডিং অর্ডার</div>
+                <div id="kpiPendingOrders" class="kpi-digital-val text-warning">0</div>
+                <small class="text-muted">দ্রুত কনফার্ম করুন</small>
+              </div>
+              <div class="kpi-icon bg-warning-subtle text-warning"><i class="fa-solid fa-clock"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div id="kpiRevenueSub" class="text-muted small">মোট বিক্রয়</div>
+                <div id="kpiRevenue" class="kpi-digital-val" style="color: var(--primary)">৳0</div>
+                <small id="kpiDeliveredRevSub" class="text-muted">ডেলিভারি আয়: ৳0</small>
+              </div>
+              <div class="kpi-icon bg-info-subtle text-info"><i class="fa-solid fa-bangladeshi-taka-sign"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Secondary Detailed KPIs -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">গড় অর্ডার মূল্য (AOV)</div>
+                <div id="kpiAov" class="kpi-digital-val">৳0</div>
+              </div>
+              <div class="kpi-icon bg-secondary-subtle text-dark"><i class="fa-solid fa-chart-simple"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">মোট স্টক ইউনিট</div>
+                <div id="kpiTotalStock" class="kpi-digital-val">0</div>
+              </div>
+              <div class="kpi-icon bg-success-subtle text-success"><i class="fa-solid fa-boxes-stacked"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">মোট ক্যাটাগরি</div>
+                <div id="kpiTotalCategories" class="kpi-digital-val">0</div>
+              </div>
+              <div class="kpi-icon bg-warning-subtle text-warning"><i class="fa-solid fa-tags"></i></div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">লো / স্টক আউট</div>
+                <div id="kpiLowStock" class="kpi-digital-val text-danger">0</div>
+              </div>
+              <div class="kpi-icon bg-danger-subtle text-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Interactive Charts -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <div class="panel-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h6 class="fw-bold mb-0">সাপ্তাহিক বিক্রয় ও অর্ডার গ্রাফ (গত ৭ দিন)</h6>
+                  <small class="text-muted">দৈনিক অর্ডার সংখ্যা ও মোট বিক্রয়ের তুলনামূলক চিত্র</small>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="salesTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="panel-card h-100">
+              <h6 class="fw-bold mb-1">অর্ডার স্ট্যাটাস অনুপাত</h6>
+              <small class="text-muted d-block mb-3">সব অর্ডারের বর্তমান অবস্থা</small>
+              <div class="chart-wrap">
+                <canvas id="orderStatusChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Category Chart + Low Stock Alerts -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-7">
+            <div class="panel-card h-100">
+              <h6 class="fw-bold mb-1">ক্যাটাগরি অনুযায়ী প্রোডাক্ট ও স্টক</h6>
+              <small class="text-muted d-block mb-3">ডাইনামিক ক্যাটাগরি ভিত্তিক বিশ্লেষণ</small>
+              <div class="chart-wrap">
+                <canvas id="categoryStockChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="panel-card h-100">
+              <h6 class="fw-bold mb-3"><i class="fa-solid fa-bell text-warning me-2"></i>স্টক অ্যালার্ট ও শীর্ষ প্রোডাক্ট</h6>
+              <div id="dashboardInsightsList" class="d-flex flex-column gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="panel-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0">সাম্প্রতিক অর্ডারসমূহ</h6>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>অর্ডার আইডি</th>
+                  <th>কাস্টমার</th>
+                  <th>আইটেম</th>
+                  <th>মোট বিল</th>
+                  <th>স্ট্যাটাস</th>
+                  <th class="text-end">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="recentOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Products Management with Digital Counter Filter -->
+      <section id="tab-products" class="admin-tab-pane d-none">
+        <!-- Digital Product Counter Filter -->
+        <div id="productDigitalCounters" class="digital-counter-grid"></div>
+
+        <div class="panel-card">
+          <div class="row g-2 align-items-center justify-content-between mb-4">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="search" id="adminProductSearch" class="form-control" placeholder="প্রোডাক্টের নাম, কোড বা ক্যাটাগরি খুঁজুন...">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <select id="adminProductCategoryFilter" class="form-select">
+                <option value="ALL">সব ক্যাটাগরি</option>
+              </select>
+            </div>
+            <div class="col-md-3 text-md-end">
+              <button type="button" id="openAddProductBtn" class="btn btn-emerald w-100">
+                <i class="fa-solid fa-plus me-1"></i>নতুন প্রোডাক্ট যোগ
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>প্রোডাক্ট</th>
+                  <th>ক্যাটাগরি</th>
+                  <th>মূল্য</th>
+                  <th>ভেরিয়েন্ট</th>
+                  <th>মোট স্টক</th>
+                  <th>অবস্থা</th>
+                  <th class="text-end">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Orders Management with Digital Counter Filter, Search, CSV/Excel Export & Clean A4 Print -->
+      <section id="tab-orders" class="admin-tab-pane d-none">
+        <!-- Digital Order Counter Filter -->
+        <div id="orderDigitalCounters" class="digital-counter-grid"></div>
+
+        <div class="panel-card">
+          <div class="row g-2 align-items-center mb-4">
+            <div class="col-lg-5">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="search" id="adminOrderSearch" class="form-control" placeholder="অর্ডার আইডি, নাম, ফোন বা প্রোডাক্ট খুঁজুন...">
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <select id="adminOrderStatusFilter" class="form-select">
+                <option value="ALL">সব স্ট্যাটাস</option>
+                <option value="Pending">পেন্ডিং (Pending)</option>
+                <option value="Confirmed">কনফার্মড (Confirmed)</option>
+                <option value="Processing">প্রস্তুত হচ্ছে (Processing)</option>
+                <option value="Shipped">কুরিয়ারে পাঠানো (Shipped)</option>
+                <option value="Delivered">ডেলিভারি সম্পন্ন (Delivered)</option>
+                <option value="Cancelled">বাতিল (Cancelled)</option>
+              </select>
+            </div>
+            <div class="col-sm-6 col-lg-4 d-flex gap-2 justify-content-lg-end">
+              <button type="button" id="exportOrdersCsvBtn" class="btn btn-outline-success btn-sm px-3 flex-grow-1 flex-lg-grow-0">
+                <i class="fa-solid fa-file-csv me-1"></i>CSV এক্সপোর্ট
+              </button>
+              <button type="button" id="exportOrdersExcelBtn" class="btn btn-emerald btn-sm px-3 flex-grow-1 flex-lg-grow-0">
+                <i class="fa-solid fa-file-excel me-1"></i>Excel এক্সপোর্ট
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>অর্ডার আইডি</th>
+                  <th>কাস্টমার তথ্য</th>
+                  <th>প্রোডাক্ট ও ভেরিয়েন্ট</th>
+                  <th>মোট বিল</th>
+                  <th>স্ট্যাটাস আপডেট</th>
+                  <th class="text-end">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Settings & Backup -->
+      <section id="tab-settings" class="admin-tab-pane d-none">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="panel-card">
+              <h6 class="fw-bold mb-3">শপ ও ডেলিভারি সেটিংস</h6>
+              <form id="settingsForm">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">শপের নাম</label>
+                    <input type="text" id="setShopName" class="form-control">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">ফোন নম্বর</label>
+                    <input type="text" id="setPhone" class="form-control">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">WhatsApp নম্বর (880 সহ)</label>
+                    <input type="text" id="setWhatsapp" class="form-control">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">ঠিকানা</label>
+                    <input type="text" id="setAddress" class="form-control">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">টপ অ্যানাউন্সমেন্ট বার টেক্সট</label>
+                    <input type="text" id="setAnnouncement" class="form-control">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">কুমিল্লা ডেলিভারি চার্জ (৳)</label>
+                    <input type="number" id="setDeliveryCumilla" class="form-control">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">ঢাকা ডেলিভারি চার্জ (৳)</label>
+                    <input type="number" id="setDeliveryDhaka" class="form-control">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">সারা দেশ ডেলিভারি চার্জ (৳)</label>
+                    <input type="number" id="setDeliveryOutside" class="form-control">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">bKash নম্বর</label>
+                    <input type="text" id="setBkash" class="form-control">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">Nagad নম্বর</label>
+                    <input type="text" id="setNagad" class="form-control">
+                  </div>
+                </div>
+                <div class="alert alert-info small mt-3 mb-0">
+                  <i class="fa-solid fa-shield-halved me-1"></i>
+                  এডমিন পাসওয়ার্ড ব্রাউজারে বা শপ ডেটায় রাখা হয় না। পরিবর্তন করতে Cloudflare Workers & Pages → rahmahshop → Settings → Variables and Secrets-এ <code>ADMIN_PASSWORD</code> আপডেট করুন।
+                </div>
+                <button type="submit" class="btn btn-emerald mt-4 px-4">সেটিংস সংরক্ষণ করুন</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="panel-card">
+              <h6 class="fw-bold mb-3">ডেটা ব্যাকআপ ও রিস্টোর</h6>
+              <p class="small text-muted">আপনার সব প্রোডাক্ট, ভেরিয়েন্ট এবং অর্ডারের JSON ব্যাকআপ ডাউনলোড বা ইমপোর্ট করুন।</p>
+              <div class="d-grid gap-2">
+                <button type="button" id="exportBackupBtn" class="btn btn-outline-success">
+                  <i class="fa-solid fa-download me-2"></i>JSON ব্যাকআপ ডাউনলোড
+                </button>
+                <label class="btn btn-outline-primary mb-0">
+                  <i class="fa-solid fa-upload me-2"></i>JSON ব্যাকআপ ইমপোর্ট
+                  <input type="file" id="importBackupInput" accept="application/json" hidden>
+                </label>
+                <button type="button" id="resetDemoBtn" class="btn btn-outline-danger mt-2">
+                  <i class="fa-solid fa-rotate-left me-2"></i>ডেমো ডেটা রিসেট
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== Add / Edit Product Modal (Fully Scrollable with Sticky Submit Footer) ==================== -->
+  <div class="modal fade" id="productFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <form id="productForm" class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--primary-dark), var(--primary));">
+          <h5 id="productModalTitle" class="modal-title fw-bold">নতুন প্রোডাক্ট যোগ করুন</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">প্রোডাক্টের নাম *</label>
+              <input type="text" id="prodName" class="form-control" placeholder="যেমন: রয়্যাল দুবাই চেরি আবায়া বোরকা" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">কোড / SKU</label>
+              <input type="text" id="prodSku" class="form-control" placeholder="RS-105">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">ব্যাজ (ঐচ্ছিক)</label>
+              <input type="text" id="prodBadge" class="form-control" placeholder="বেস্ট সেলার / নিউ">
+            </div>
+
+            <!-- Dynamic Category: Dropdown of Existing Categories + Custom Category Input -->
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">আগের ক্যাটাগরি থেকে বাছুন (ড্রপডাউন)</label>
+              <select id="prodCategorySelect" class="form-select">
+                <option value="">-- বিদ্যমান ক্যাটাগরি নির্বাচন করুন --</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">অথবা নতুন ক্যাটাগরি নিজে লিখুন *</label>
+              <input type="text" id="prodCategory" list="categorySuggestionsList" class="form-control" placeholder="যেমন: বোরকা, গাউন, ঈদ কালেকশন..." required>
+              <datalist id="categorySuggestionsList"></datalist>
+              <small class="text-muted">নতুন নাম লিখলে সেটি স্বয়ংক্রিয়ভাবে স্টোরফ্রন্ট ও এডমিন ড্রপডাউনে যুক্ত হয়ে যাবে।</small>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">রেগুলার দাম (৳) *</label>
+              <input type="number" id="prodRegularPrice" class="form-control" min="1" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">অফার / বিক্রয় দাম (৳) *</label>
+              <input type="number" id="prodSalePrice" class="form-control" min="1" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">ফেব্রিক</label>
+              <input type="text" id="prodFabric" class="form-control" placeholder="দুবাই চেরি কাপড়">
+            </div>
+
+            <div class="col-md-5">
+              <label class="form-label small fw-bold">সংক্ষিপ্ত বিবরণ</label>
+              <input type="text" id="prodShortDesc" class="form-control" placeholder="১ লাইনের আকর্ষণীয় বিবরণ...">
+            </div>
+            <div class="col-md-7">
+              <label class="form-label small fw-bold">বিস্তারিত বিবরণ</label>
+              <textarea id="prodDesc" class="form-control" rows="2" placeholder="কাপড়ের মান, ডিজাইন, হিজাব সংযুক্ত আছে কিনা ইত্যাদি লিখুন..."></textarea>
+            </div>
+
+            <!-- Image URL Upload with Live Preview System -->
+            <div class="col-12 mt-2">
+              <div class="p-3 rounded-4 border" style="background: var(--ivory);">
+                <label class="form-label fw-bold mb-1">
+                  <i class="fa-solid fa-images me-1" style="color: var(--primary)"></i>
+                  প্রোডাক্টের ছবির লিংক (URL) ও লাইভ প্রিভিউ *
+                </label>
+                <p class="small text-muted mb-2">
+                  সরাসরি ছবির লিংক পেস্ট করুন। একাধিক ছবি দিলে অটো-স্লাইড অ্যানিমেশন চলবে।
+                </p>
+                <div class="input-group">
+                  <input type="text" id="prodImageUrlInput" class="form-control" placeholder="https://example.com/borka-photo.jpg (একাধিক লিংক কমা দিয়ে দিতে পারেন)">
+                  <button type="button" id="addImageUrlBtn" class="btn btn-emerald">
+                    <i class="fa-solid fa-plus me-1"></i>ছবি যোগ ও প্রিভিউ
+                  </button>
+                </div>
+                <div id="urlPreviewEmpty" class="text-center py-3 text-muted small">এখনো কোনো ছবির লিংক যোগ করা হয়নি।</div>
+                <div id="urlPreviewGrid" class="url-preview-grid"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Variant Builder -->
+            <div class="col-12 mt-2">
+              <div class="p-3 rounded-4 border bg-white">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="fa-solid fa-layer-group me-1" style="color: var(--gold-dark)"></i>প্রোডাক্ট ভেরিয়েন্ট (কালার, সাইজ, দাম ও স্টক)</h6>
+                    <small class="text-muted">দাম ফাঁকা রাখলে মূল বিক্রয় দাম অটোমেটিক বসবে।</small>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="button" id="presetSizesBtn" class="btn btn-sm btn-outline-secondary">
+                      <i class="fa-solid fa-wand-magic-sparkles me-1"></i>সাইজ 50-56 যোগ করুন
+                    </button>
+                    <button type="button" id="addVariantRowBtn" class="btn btn-sm btn-emerald">
+                      <i class="fa-solid fa-plus me-1"></i>নতুন ভেরিয়েন্ট
+                    </button>
+                  </div>
+                </div>
+                <div id="variantBuilderList"></div>
+              </div>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-4 pt-2 pb-1">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="prodFeatured" checked>
+                <label class="form-check-label small fw-semibold" for="prodFeatured">হিরো স্লাইডারে দেখাবে (Featured)</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="prodActive" checked>
+                <label class="form-check-label small fw-semibold" for="prodActive">স্টোরে পাবলিশ থাকবে (Active)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light border-top">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বাতিল</button>
+          <button type="submit" class="btn btn-emerald px-4">
+            <i class="fa-solid fa-floppy-disk me-2"></i>প্রোডাক্ট সংরক্ষণ করুন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Order Details & A4 Voucher Modal ==================== -->
+  <div class="modal fade" id="orderDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold">অর্ডারের বিস্তারিত তথ্য ও ভাউচার</h5>
+          <div class="d-flex gap-2">
+            <button type="button" id="printInvoiceBtn" class="btn btn-sm btn-emerald">
+              <i class="fa-solid fa-print me-1"></i>A4 ভাউচার প্রিন্ট
+            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+        </div>
+        <div id="orderDetailModalBody" class="modal-body p-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Bootstrap + Chart.js + SheetJS Excel + Store API + Admin Controller) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="js/store-api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

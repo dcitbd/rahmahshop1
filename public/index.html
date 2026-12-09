@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rahmah Shop — প্রিমিয়াম বোরকা, আবায়া ও শালীন ফ্যাশন | Rahmah Group</title>
+  <meta name="description" content="Rahmah Shop (Rahmah Group), বরুড়া, কুমিল্লা — প্রিমিয়াম দুবাই চেরি বোরকা, আবায়া, খিমার ও হিজাব কালেকশন। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।">
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 & Font Awesome 6 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Luxury Boutique Preloader -->
+  <div id="rahmahPreloader" class="rahmah-preloader" aria-label="Loading">
+    <div class="preloader-emblem">
+      <div class="preloader-ring-outer"></div>
+      <div class="preloader-ring-inner"></div>
+      <img src="assets/images/logo.jpg" alt="Rahmah Shop" class="preloader-logo">
+    </div>
+    <div class="preloader-brand">RAHMAH SHOP</div>
+    <div class="preloader-sub">প্রিমিয়াম বোরকা ও শালীন ফ্যাশন</div>
+    <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+  </div>
+
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="rahmah-toast-container"></div>
+
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar text-center">
+    <div class="container d-flex flex-wrap justify-content-center align-items-center gap-2">
+      <i class="fa-solid fa-sparkles"></i>
+      <span id="announcementText">সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা | অর্ডার করতে কল বা হোয়াটসঅ্যাপ করুন: +880 1331-109853</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <nav id="mainNavbar" class="navbar navbar-expand-lg sticky-top rahmah-navbar">
+    <div class="container">
+      <a class="brand-logo-wrap" href="index.html">
+        <img src="assets/images/logo.jpg" alt="Rahmah Shop Logo" class="brand-logo-img">
+        <div>
+          <span class="brand-title dyn-shop-name">Rahmah Shop</span>
+          <span class="brand-subtitle dyn-group-name">Rahmah Group</span>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 order-lg-3">
+        <button type="button" class="cart-trigger-btn" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-label="কার্ট দেখুন">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="cart-badge cart-count-badge">0</span>
+        </button>
+        <a href="admin.html" class="btn btn-outline-emerald nav-action-btn d-none d-sm-inline-flex align-items-center gap-1">
+          <i class="fa-solid fa-user-shield"></i> এডমিন
+        </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse order-lg-2 mt-3 mt-lg-0" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a class="nav-link active" href="#home">হোম</a></li>
+          <li class="nav-item"><a class="nav-link" href="#collection">কালেকশন</a></li>
+          <li class="nav-item"><a class="nav-link" href="#track-order">অর্ডার ট্র্যাক</a></li>
+          <li class="nav-item"><a class="nav-link" href="#why-us">আমাদের বৈশিষ্ট্য</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">যোগাযোগ</a></li>
+          <li class="nav-item d-sm-none"><a class="nav-link" href="admin.html"><i class="fa-solid fa-user-shield me-1"></i>এডমিন প্যানেল</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="home" class="hero-section">
+    <div class="container position-relative">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-badge">
+            <i class="fa-solid fa-moon" style="color: var(--gold-dark)"></i>
+            <span>Rahmah Group — এক্সক্লুসিভ শালীন ফ্যাশন</span>
+          </div>
+          <h1 class="hero-title">
+            আভিজাত্য ও পর্দার অনন্য সমাহার — <span>রহমাহ শপ</span>
+          </h1>
+          <p class="hero-subtitle">
+            অরিজিনাল দুবাই চেরি বোরকা, লাক্সারি আবায়া, লং খিমার ও প্রিমিয়াম হিজাব কালেকশন। কোনো অ্যাকাউন্ট ছাড়াই মাত্র ১ মিনিটে গেস্ট অর্ডার করুন এবং লাইভ ট্র্যাক করুন।
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#collection" class="btn btn-emerald px-4 py-3">
+              <i class="fa-solid fa-bag-shopping me-2"></i>কালেকশন দেখুন
+            </a>
+            <a href="#track-order" class="btn btn-outline-emerald px-4 py-3">
+              <i class="fa-solid fa-location-crosshairs me-2"></i>অর্ডার ট্র্যাক করুন
+            </a>
+          </div>
+
+          <div class="hero-trust-strip">
+            <div class="hero-trust-item">
+              <i class="fa-solid fa-truck-fast"></i>
+              <span>সারা দেশে হোম ডেলিভারি</span>
+            </div>
+            <div class="hero-trust-item">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+              <span>ক্যাশ অন ডেলিভারি</span>
+            </div>
+            <div class="hero-trust-item">
+              <i class="fa-solid fa-award"></i>
+              <span>১০০% প্রিমিয়াম ফেব্রিক</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="position-relative">
+            <div class="hero-floating-chip">
+              <img src="assets/images/logo.jpg" width="36" height="36" class="rounded-circle border border-warning" alt="">
+              <div>
+                <div class="fw-bold small" style="color: var(--primary-dark)">নতুন কালেকশন</div>
+                <div class="text-muted" style="font-size: 0.74rem;">অটো স্লাইড প্রিভিউ</div>
+              </div>
+            </div>
+
+            <div class="hero-showcase-card">
+              <div id="heroSliderViewport" class="hero-slider-viewport">
+                <div class="hero-slide-caption">
+                  <div>
+                    <div id="heroSlideTitle" class="fw-bold small">রয়্যাল এমেরাল্ড আবায়া</div>
+                    <div id="heroSlidePrice" class="fw-bold" style="color: var(--gold-light)">৳2,350</div>
+                  </div>
+                  <button type="button" id="heroSlideBtn" class="btn btn-gold btn-sm px-3">
+                    দেখুন <i class="fa-solid fa-arrow-right ms-1"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Product Collection Section -->
+  <section id="collection" class="section-pad">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <span class="section-eyebrow">আমাদের কালেকশন</span>
+        <h2 class="section-heading">প্রিমিয়াম বোরকা ও আবায়া</h2>
+        <div class="section-divider"></div>
+        <p class="text-muted mx-auto" style="max-width: 600px;">
+          প্রতিটি প্রোডাক্টে রয়েছে কালার ও সাইজ ভেরিয়েন্ট, অটো-স্লাইড ছবি এবং সরাসরি শেয়ারযোগ্য লিংক।
+        </p>
+      </div>
+
+      <!-- Filter, Search & Sort Bar -->
+      <div class="shop-filter-bar reveal">
+        <div class="row g-3 align-items-center">
+          <div class="col-lg-6">
+            <div id="categoryPills" class="category-pills"></div>
+          </div>
+          <div class="col-sm-7 col-lg-4">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+              <input type="search" id="shopSearchInput" class="form-control border-start-0" placeholder="বোরকা, আবায়া বা কোড খুঁজুন...">
+            </div>
+          </div>
+          <div class="col-sm-5 col-lg-2">
+            <select id="shopSortSelect" class="form-select">
+              <option value="featured">জনপ্রিয়</option>
+              <option value="newest">নতুন আগে</option>
+              <option value="price-asc">কম থেকে বেশি দাম</option>
+              <option value="price-desc">বেশি থেকে কম দাম</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top small text-muted">
+          <span id="productCountLabel">লোড হচ্ছে...</span>
+          <span><i class="fa-solid fa-circle-info me-1" style="color: var(--gold-dark)"></i>বিস্তারিত দেখতে যেকোনো কার্ডে ক্লিক করুন</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Products Grid -->
+      <div id="productGrid" class="row g-4"></div>
+    </div>
+  </section>
+
+  <!-- Dynamic Order Tracking Section -->
+  <section id="track-order" class="section-pad tracking-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-9">
+          <div class="text-center mb-4">
+            <span class="section-eyebrow" style="color: var(--gold-light)">লাইভ স্ট্যাটাস</span>
+            <h2 class="section-heading text-white">আপনার অর্ডার ট্র্যাক করুন</h2>
+            <p class="opacity-75 mb-0">অর্ডার করার সময় পাওয়া অর্ডার আইডি অথবা আপনার মোবাইল নম্বর দিয়ে বর্তমান অবস্থা দেখুন।</p>
+          </div>
+
+          <div class="tracking-card reveal">
+            <form id="trackOrderForm" class="row g-2 align-items-center">
+              <div class="col-md-8">
+                <div class="input-group input-group-lg">
+                  <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-box" style="color: var(--primary)"></i></span>
+                  <input type="text" id="trackSearchInput" class="form-control border-start-0" placeholder="অর্ডার আইডি (যেমন: RS-2026-1001) বা মোবাইল নম্বর দিন...">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <button type="submit" class="btn btn-emerald btn-lg w-100">
+                  <i class="fa-solid fa-magnifying-glass-location me-2"></i>ট্র্যাক করুন
+                </button>
+              </div>
+            </form>
+
+            <div id="trackResultContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Rahmah Shop -->
+  <section id="why-us" class="section-pad">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <span class="section-eyebrow">কেন রহমাহ শপ?</span>
+        <h2 class="section-heading">আমাদের প্রতিশ্রুতি ও মান</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-gem"></i></div>
+            <h5 class="fw-bold">প্রিমিয়াম দুবাই ফেব্রিক</h5>
+            <p class="text-muted small mb-0">প্রতিটি বোরকা ও আবায়া বাছাইকৃত আরামদায়ক চেরি, নিদা ও সফট জর্জেট কাপড়ে তৈরি।</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-ruler-combined"></i></div>
+            <h5 class="fw-bold">সঠিক সাইজ ও ভেরিয়েন্ট</h5>
+            <p class="text-muted small mb-0">৫০ থেকে ৫৬ সাইজ ও পছন্দের কালার অনুযায়ী অর্ডার করার পূর্ণ সুবিধা।</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+            <h5 class="fw-bold">দ্রুত গেস্ট অর্ডার</h5>
+            <p class="text-muted small mb-0">লগইন বা রেজিস্ট্রেশন ছাড়াই মাত্র কয়েক সেকেন্ডে আপনার অর্ডার কনফার্ম করুন।</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-shield-heart"></i></div>
+            <h5 class="fw-bold">নিরাপদ ক্যাশ অন ডেলিভারি</h5>
+            <p class="text-muted small mb-0">পণ্য হাতে পেয়ে দেখে বুঝে টাকা পরিশোধ করার শতভাগ নিশ্চয়তা।</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="rahmah-footer">
+    <div class="container">
+      <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="assets/images/logo.jpg" width="60" height="60" class="rounded-circle border border-warning" alt="Rahmah Shop">
+            <div>
+              <h4 class="mb-0 text-white dyn-shop-name">Rahmah Shop</h4>
+              <small style="color: var(--gold-light)" class="dyn-group-name">Rahmah Group</small>
+            </div>
+          </div>
+          <p class="small opacity-75">
+            আধুনিক শালীন ফ্যাশন, প্রিমিয়াম বোরকা, আবায়া এবং খিমারের বিশ্বস্ত অনলাইন ঠিকানা। মান ও আভিজাত্যের নিশ্চয়তায় আমরা সবসময় আপনার পাশে।
+          </p>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <h5 class="text-white mb-3">যোগাযোগের ঠিকানা</h5>
+          <ul class="list-unstyled small d-flex flex-column gap-2">
+            <li><i class="fa-solid fa-location-dot me-2" style="color: var(--gold-light)"></i><span class="dyn-address">বরুড়া, কুমিল্লা, বাংলাদেশ (Barura, Cumilla)</span></li>
+            <li><i class="fa-solid fa-phone me-2" style="color: var(--gold-light)"></i><a href="tel:+8801331109853" class="dyn-tel-link dyn-phone">+880 1331-109853</a></li>
+            <li><i class="fa-brands fa-whatsapp me-2" style="color: var(--gold-light)"></i><a href="https://wa.me/8801331109853" target="_blank" rel="noopener" class="dyn-wa-link">হোয়াটসঅ্যাপে মেসেজ করুন</a></li>
+            <li><i class="fa-brands fa-facebook me-2" style="color: var(--gold-light)"></i><a href="https://www.facebook.com/profile.php?id=61596190571727" target="_blank" rel="noopener" class="dyn-fb-link">আমাদের ফেসবুক পেজ</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <h5 class="text-white mb-3">দ্রুত লিংক</h5>
+          <ul class="list-unstyled small d-flex flex-column gap-2">
+            <li><a href="#collection"><i class="fa-solid fa-angle-right me-2"></i>সব কালেকশন</a></li>
+            <li><a href="#track-order"><i class="fa-solid fa-angle-right me-2"></i>অর্ডার ট্র্যাকিং</a></li>
+            <li><a href="admin.html"><i class="fa-solid fa-angle-right me-2"></i>এডমিন প্যানেল লগইন</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-4 d-flex flex-wrap justify-content-between align-items-center small opacity-75">
+        <span>© 2026 <span class="dyn-shop-name">Rahmah Shop</span> (<span class="dyn-group-name">Rahmah Group</span>). সর্বস্বত্ব সংরক্ষিত।</span>
+        <span>Cloudflare Workers + KV • Dynamic Modest Fashion Store</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp -->
+  <a href="https://wa.me/8801331109853" target="_blank" rel="noopener" class="whatsapp-float dyn-wa-link" title="WhatsApp-এ অর্ডার বা যোগাযোগ করুন">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <!-- ==================== Product Details Modal (Shareable ?product=ID) ==================== -->
+  <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-bottom bg-light py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span id="detailCategory" class="badge rounded-pill" style="background: var(--primary)">বোরকা</span>
+            <span id="detailSku" class="small text-muted"></span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="detail-gallery-main">
+                <img id="detailMainImg" src="assets/images/logo.jpg" alt="Product">
+                <button type="button" id="detailPrevImg" class="gallery-nav-btn prev"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" id="detailNextImg" class="gallery-nav-btn next"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div id="detailThumbs" class="detail-thumbs"></div>
+            </div>
+
+            <div class="col-lg-7 d-flex flex-column">
+              <h3 id="detailName" class="fw-bold mb-2" style="color: var(--primary-dark)"></h3>
+
+              <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+                <span id="detailSalePrice" class="fs-2 fw-bold" style="color: var(--primary)"></span>
+                <span id="detailRegPrice" class="fs-5 text-muted text-decoration-line-through"></span>
+                <span id="detailStockBadge" class="badge rounded-pill text-bg-success">ইন স্টক</span>
+              </div>
+
+              <div class="p-3 rounded-3 mb-3 small" style="background: var(--ivory); border: 1px solid var(--border);">
+                <i class="fa-solid fa-shirt me-2" style="color: var(--gold-dark)"></i>
+                <strong>ফেব্রিক:</strong> <span id="detailFabric"></span>
+              </div>
+
+              <p id="detailDescription" class="text-muted mb-4"></p>
+
+              <!-- Variant Selectors -->
+              <div class="mb-3">
+                <label class="form-label fw-bold small text-uppercase text-muted">কালার নির্বাচন করুন</label>
+                <div id="detailColorChips" class="d-flex flex-wrap gap-2"></div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-bold small text-uppercase text-muted">সাইজ নির্বাচন করুন</label>
+                <div id="detailSizeChips" class="d-flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Qty + Actions -->
+              <div class="row g-2 align-items-center mb-4">
+                <div class="col-4 col-sm-3">
+                  <div class="input-group">
+                    <button type="button" id="detailQtyMinus" class="btn btn-outline-secondary">-</button>
+                    <input type="number" id="detailQtyInput" class="form-control text-center fw-bold" value="1" min="1">
+                    <button type="button" id="detailQtyPlus" class="btn btn-outline-secondary">+</button>
+                  </div>
+                </div>
+                <div class="col-8 col-sm-4">
+                  <button type="button" id="detailAddCartBtn" class="btn btn-outline-emerald w-100 py-2">
+                    <i class="fa-solid fa-cart-plus me-1"></i>কার্টে যোগ করুন
+                  </button>
+                </div>
+                <div class="col-12 col-sm-5">
+                  <button type="button" id="detailBuyNowBtn" class="btn btn-emerald w-100 py-2">
+                    <i class="fa-solid fa-bag-shopping me-1"></i>এখনই অর্ডার করুন
+                  </button>
+                </div>
+              </div>
+
+              <!-- Share Product Details Link -->
+              <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="small fw-semibold text-muted"><i class="fa-solid fa-share-nodes me-1"></i>প্রোডাক্ট লিংক শেয়ার করুন:</span>
+                <div class="d-flex gap-2">
+                  <button type="button" id="detailShareCopy" class="btn btn-sm btn-light border rounded-pill px-3">
+                    <i class="fa-solid fa-link me-1"></i>লিংক কপি
+                  </button>
+                  <button type="button" id="detailShareWa" class="btn btn-sm btn-success rounded-pill px-3">
+                    <i class="fa-brands fa-whatsapp me-1"></i>WhatsApp
+                  </button>
+                  <button type="button" id="detailShareFb" class="btn btn-sm btn-primary rounded-pill px-3">
+                    <i class="fa-brands fa-facebook-f me-1"></i>Facebook
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Cart Offcanvas ==================== -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas">
+    <div class="offcanvas-header border-bottom" style="background: var(--ivory);">
+      <h5 class="offcanvas-title fw-bold" style="color: var(--primary-dark)">
+        <i class="fa-solid fa-bag-shopping me-2" style="color: var(--gold-dark)"></i>আপনার শপিং কার্ট
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <div id="cartItemsList" class="flex-grow-1 overflow-auto pe-1"></div>
+      <div class="pt-3 border-top mt-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="fw-semibold">সাবটোটাল:</span>
+          <span id="cartSubtotal" class="fs-5 fw-bold" style="color: var(--primary)">৳0</span>
+        </div>
+        <button type="button" id="cartProceedCheckoutBtn" class="btn btn-emerald w-100 py-3">
+          <i class="fa-solid fa-arrow-right me-2"></i>গেস্ট অর্ডার সম্পন্ন করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Guest Checkout Modal ==================== -->
+  <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--primary-dark), var(--primary));">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-bag-shopping me-2" style="color: var(--gold-light)"></i>গেস্ট অর্ডার কনফার্মেশন</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="checkoutForm">
+          <div class="modal-body p-4">
+            <div class="row g-4">
+              <div class="col-md-7">
+                <h6 class="fw-bold mb-3" style="color: var(--primary-dark)">ডেলিভারি তথ্য দিন</h6>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">আপনার পূর্ণ নাম *</label>
+                  <input type="text" id="checkoutName" class="form-control" placeholder="যেমন: ফাতেমা আক্তার" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">মোবাইল নম্বর *</label>
+                  <input type="tel" id="checkoutPhone" class="form-control" placeholder="01XXXXXXXXX" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">ডেলিভারি এরিয়া *</label>
+                  <select id="checkoutZone" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">পূর্ণ ঠিকানা (বাসা, রোড, থানা, জেলা) *</label>
+                  <textarea id="checkoutAddress" class="form-control" rows="2" placeholder="বিস্তারিত ঠিকানা লিখুন..." required></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">পেমেন্ট মাধ্যম</label>
+                  <select id="checkoutPayment" class="form-select">
+                    <option value="Cash on Delivery">ক্যাশ অন ডেলিভারি (হাতে পেয়ে টাকা দিন)</option>
+                    <option value="bKash">বিকাশ (bKash)</option>
+                    <option value="Nagad">নগদ (Nagad)</option>
+                  </select>
+                </div>
+                <div id="trxIdGroup" class="mb-3 d-none">
+                  <div id="mobilePayHint" class="small text-success fw-semibold mb-1"></div>
+                  <input type="text" id="checkoutTrxId" class="form-control" placeholder="ট্রানজেকশন আইডি (TrxID) লিখুন">
+                </div>
+                <div class="mb-0">
+                  <label class="form-label small fw-semibold">অতিরিক্ত নোট (ঐচ্ছিক)</label>
+                  <input type="text" id="checkoutNote" class="form-control" placeholder="যেমন: সন্ধ্যার পর কল করবেন">
+                </div>
+              </div>
+
+              <div class="col-md-5">
+                <div class="p-3 rounded-4 h-100" style="background: var(--ivory); border: 1px solid var(--border);">
+                  <h6 class="fw-bold mb-3" style="color: var(--primary-dark)">অর্ডার সারাংশ</h6>
+                  <div id="checkoutOrderItems" class="mb-3"></div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">সাবটোটাল:</span>
+                    <span id="checkoutSubtotal" class="fw-semibold">৳0</span>
+                  </div>
+                  <div class="d-flex justify-content-between small mb-2 pb-2 border-bottom">
+                    <span class="text-muted">ডেলিভারি চার্জ:</span>
+                    <span id="checkoutDelivery" class="fw-semibold">৳0</span>
+                  </div>
+                  <div class="d-flex justify-content-between fs-5 fw-bold mb-3" style="color: var(--primary)">
+                    <span>সর্বমোট:</span>
+                    <span id="checkoutGrandTotal">৳0</span>
+                  </div>
+                  <button type="submit" class="btn btn-emerald w-100 py-3">
+                    <i class="fa-solid fa-check-circle me-2"></i>অর্ডার কনফার্ম করুন
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Order Success Receipt Modal ==================== -->
+  <div class="modal fade" id="orderSuccessModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 text-center p-4">
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width:74px;height:74px;background:var(--primary-soft);color:var(--primary);font-size:2rem;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h4 class="fw-bold mb-1" style="color: var(--primary-dark)">জাযাকাল্লাহু খাইরান! অর্ডার সম্পন্ন হয়েছে</h4>
+        <p class="text-muted small mb-3">প্রিয় <strong id="successCustomerName"></strong>, আপনার অর্ডারটি সফলভাবে গৃহীত হয়েছে।</p>
+
+        <div class="p-3 rounded-4 mb-3" style="background: var(--ivory); border: 1px dashed var(--gold);">
+          <div class="small text-muted">আপনার অর্ডার ট্র্যাকিং আইডি</div>
+          <div id="successOrderId" class="fs-4 fw-bold my-1" style="color: var(--primary)"></div>
+          <div class="small">সর্বমোট বিল: <strong id="successTotal"></strong></div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="button" id="copySuccessOrderBtn" class="btn btn-outline-emerald">
+            <i class="fa-regular fa-copy me-1"></i>অর্ডার আইডি কপি করুন
+          </button>
+          <button type="button" id="trackSuccessOrderBtn" class="btn btn-emerald">
+            <i class="fa-solid fa-location-crosshairs me-1"></i>এখনই অর্ডার ট্র্যাক করুন
+          </button>
+          <a id="whatsappConfirmOrderBtn" href="#" target="_blank" rel="noopener" class="btn btn-success">
+            <i class="fa-brands fa-whatsapp me-1"></i>WhatsApp-এ কনফার্মেশন পাঠান
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/store-api.js"></script>
+  <script src="js/storefront.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Wrangler configuration for Rahmah Shop (Cloudflare Workers + Static Assets).
+# TOML is used instead of wrangler.json / wrangler.jsonc.
+
+name = "rahmahshop"
+main = "worker.js"
+compatibility_date = "2026-12-09"
+workers_dev = true
+keep_vars = true
+
+# Cloudflare Workers Static Assets (HTML, CSS, JS, product images, admin panel).
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "404-page"
+
+# KV storage used by the shared shop database.
+# Option A (new store): leave `id` omitted; Wrangler can provision a namespace.
+# Option B (existing store/data): add `id = "YOUR_EXISTING_NAMESPACE_ID"` below.
+[[kv_namespaces]]
+binding = "RAHMAH_KV"

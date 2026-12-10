@@ -39,12 +39,14 @@
       <form id="adminLoginForm" class="text-start">
         <div class="mb-3">
           <label class="form-label small fw-bold">এডমিন পাসওয়ার্ড</label>
-          <input type="password" id="adminPassInput" class="form-control form-control-lg" placeholder="পাসওয়ার্ড লিখুন..." required>
+          <div class="position-relative">
+            <input type="password" id="adminPassInput" class="form-control form-control-lg" autocomplete="current-password" required style="padding-right: 48px;">
+            <button type="button" id="toggleAdminPass" aria-label="পাসওয়ার্ড দেখান" aria-pressed="false" style="position:absolute;top:50%;right:12px;transform:translateY(-50%);border:0;background:transparent;color:#667085;padding:6px;line-height:1;">
+              <i class="fa-solid fa-eye" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
-        <div id="loginError" class="alert alert-danger py-2 small d-none">
-          পাসওয়ার্ড সঠিক নয়, অথবা ডেটাবেস সংযোগ পাওয়া যায়নি।
-        </div>
-        <p class="small text-muted mb-3">এডমিন পাসওয়ার্ড সাইটের ব্যক্তিগত ডেটাবেসে নিরাপদ hash হিসেবে সংরক্ষিত থাকে।</p>
+        <div id="loginError" class="alert alert-danger py-2 small d-none" role="alert"></div>
         <button type="submit" class="btn btn-emerald btn-lg w-100 mb-3">
           <i class="fa-solid fa-right-to-bracket me-2"></i>লগইন করুন
         </button>
@@ -402,10 +404,6 @@
                     <label class="form-label small fw-bold">Nagad নম্বর</label>
                     <input type="text" id="setNagad" class="form-control">
                   </div>
-                </div>
-                <div class="alert alert-info small mt-3 mb-0">
-                  <i class="fa-solid fa-shield-halved me-1"></i>
-                  এডমিন পাসওয়ার্ড ব্রাউজারে বা প্রকাশ্য শপ ডেটায় রাখা হয় না; এটি একই Cloudflare KV ডেটাবেসের আলাদা সুরক্ষিত রেকর্ডে hash আকারে থাকে। পাসওয়ার্ড যাচাইয়ের জন্য আলাদা Cloudflare Secret প্রয়োজন নেই।
                 </div>
                 <button type="submit" class="btn btn-emerald mt-4 px-4">সেটিংস সংরক্ষণ করুন</button>
               </form>

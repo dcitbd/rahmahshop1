@@ -1,97 +1,66 @@
-import { requireKV } from './store.js';
-
 const COOKIE_NAME = 'rahmah_admin_session';
 const SESSION_SECONDS = 12 * 60 * 60;
-const ADMIN_CREDENTIALS_KEY = 'rahmah-admin-credentials-v1';
-const ADMIN_SESSION_KEY_PREFIX = 'rahmah-admin-session-v1:';
-const DEFAULT_ADMIN_PASSWORD = 'Rahmah2026';
 const PASSWORD_ITERATIONS = 210000;
+const PASSWORD_SALT_HEX = '426243db14648adc1d1a535173840e5f';
+const PASSWORD_HASH_HEX = 'a02e1340cb198bf28ecde0bf0b6e1c35612d8772fb67b5378754ab8c97f0cd03';
+// Server-side signing material. Keep the source repository private.
+const SESSION_SIGNING_SECRET = '041ec096e6ba635ef7ceb7d66e78cf36e114e330101d7de1044147300ca1b648';
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 function toHex(buffer) {
   return Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function fromHex(value) {
-  if (typeof value !== 'string' || !/^(?:[0-9a-f]{2})+$/i.test(value)) return null;
-  const bytes = new Uint8Array(value.length / 2);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(value.slice(i * 2, i * 2 + 2), 16);
-  return bytes;
-}
-
 function constantTimeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  let diff = a.length ^ b.length;
+  const maxLength = Math.max(a.length, b.length);
+  for (let i = 0; i < maxLength; i++) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
   return diff === 0;
 }
 
-async function derivePasswordHash(password, saltHex, iterations = PASSWORD_ITERATIONS) {
-  const salt = fromHex(saltHex);
-  if (!salt) throw new Error('Admin credential salt is invalid.');
+function toBase64Url(bytes) {
+  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let binary = '';
+  for (let i = 0; i < view.length; i++) binary += String.fromCharCode(view[i]);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function fromBase64Url(value) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  try {
+    const base64 = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - value.length % 4) % 4);
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function derivePasswordHash(password) {
+  const salt = new Uint8Array(PASSWORD_SALT_HEX.match(/.{2}/g).map((byte) => parseInt(byte, 16)));
   const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: PASSWORD_ITERATIONS },
     keyMaterial,
     256
   );
   return toHex(bits);
 }
 
-function isValidCredentialRecord(record) {
-  return !!record && record.version === 1 &&
-    record.algorithm === 'PBKDF2-SHA-256' &&
-    Number.isInteger(record.iterations) && record.iterations >= 100000 && record.iterations <= 1000000 &&
-    typeof record.salt === 'string' && record.salt.length === 32 && !!fromHex(record.salt) &&
-    typeof record.passwordHash === 'string' && record.passwordHash.length === 64 && !!fromHex(record.passwordHash);
-}
-
-// The previously supplied ZIP used this same KV key with a Base64 `salt`/`hash`
-// record and required ADMIN_SESSION_SECRET. Recognize it so it can be reset/migrated.
-function isLegacyCredentialRecord(record) {
-  return !!record && record.version === 1 && record.algorithm === 'PBKDF2-SHA256' &&
-    typeof record.salt === 'string' && record.salt.length > 0 &&
-    typeof record.hash === 'string' && record.hash.length > 0;
-}
-
-async function createDefaultCredentialRecord() {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const saltHex = toHex(salt);
-  return {
-    version: 1,
-    algorithm: 'PBKDF2-SHA-256',
-    iterations: PASSWORD_ITERATIONS,
-    salt: saltHex,
-    passwordHash: await derivePasswordHash(DEFAULT_ADMIN_PASSWORD, saltHex),
-    createdAt: new Date().toISOString()
-  };
-}
-
-/**
- * Read or initialize the private admin credential record in the shop's existing KV database.
- * The default password is written only as a salted PBKDF2 hash; it is never stored as plaintext.
- */
-export async function getAdminCredentials(env) {
-  const kv = requireKV(env);
-  const existing = await kv.get(ADMIN_CREDENTIALS_KEY, 'json');
-  if (isValidCredentialRecord(existing)) return existing;
-  if (existing !== null && existing !== undefined && !isLegacyCredentialRecord(existing)) {
-    const error = new Error('Admin credential record is invalid.');
-    error.code = 'ADMIN_CREDENTIALS_INVALID';
-    throw error;
-  }
-
-  // First login seeds the default password. A legacy password record is migrated
-  // to the requested default and new session key without touching shop data.
-  const record = await createDefaultCredentialRecord();
-  await kv.put(ADMIN_CREDENTIALS_KEY, JSON.stringify(record));
-  return record;
-}
-
-export async function verifyAdminPassword(password, credentials) {
-  if (typeof password !== 'string' || !isValidCredentialRecord(credentials)) return false;
-  const candidate = await derivePasswordHash(password, credentials.salt, credentials.iterations);
-  return constantTimeEqual(candidate, credentials.passwordHash);
+async function getSessionSigningKey() {
+  return crypto.subtle.importKey(
+    'raw',
+    encoder.encode(SESSION_SIGNING_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
 }
 
 function readCookie(request, name) {
@@ -103,32 +72,45 @@ function readCookie(request, name) {
   return '';
 }
 
-export async function createSessionToken(env) {
-  const kv = requireKV(env);
-  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
-  // A fresh random key per session avoids KV's cached missing/old credential lookups.
-  const sessionId = toHex(crypto.getRandomValues(new Uint8Array(32)));
-  await kv.put(
-    `${ADMIN_SESSION_KEY_PREFIX}${sessionId}`,
-    JSON.stringify({ version: 1, expiresAt }),
-    { expirationTtl: SESSION_SECONDS + 60 }
-  );
-  return `${expiresAt}.${sessionId}`;
+// The default password is stored as a fixed PBKDF2 hash in Worker code.
+// Login and session validation do not read or write Cloudflare KV.
+export async function verifyAdminPassword(password) {
+  if (typeof password !== 'string' || !password) return false;
+  const candidate = await derivePasswordHash(password);
+  return constantTimeEqual(candidate, PASSWORD_HASH_HEX);
 }
 
-export async function isAdminRequest(request, env) {
+export async function createSessionToken() {
+  const payload = {
+    version: 1,
+    expiresAt: Math.floor(Date.now() / 1000) + SESSION_SECONDS,
+    nonce: toBase64Url(crypto.getRandomValues(new Uint8Array(16)))
+  };
+  const payloadPart = toBase64Url(encoder.encode(JSON.stringify(payload)));
+  const key = await getSessionSigningKey();
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(payloadPart));
+  return `${payloadPart}.${toBase64Url(signature)}`;
+}
+
+export async function isAdminRequest(request) {
   const token = readCookie(request, COOKIE_NAME);
-  const separator = token.indexOf('.');
-  if (separator < 1 || separator !== token.lastIndexOf('.')) return false;
-  const expiresAt = Number(token.slice(0, separator));
-  const sessionId = token.slice(separator + 1);
-  if (!Number.isFinite(expiresAt) || expiresAt <= Math.floor(Date.now() / 1000)) return false;
-  if (!/^[0-9a-f]{64}$/i.test(sessionId)) return false;
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
+
+  const signature = fromBase64Url(parts[1]);
+  const payloadBytes = fromBase64Url(parts[0]);
+  if (!signature || !payloadBytes) return false;
 
   try {
-    const kv = requireKV(env);
-    const session = await kv.get(`${ADMIN_SESSION_KEY_PREFIX}${sessionId}`, 'json');
-    return !!session && session.version === 1 && Number(session.expiresAt) === expiresAt && expiresAt > Math.floor(Date.now() / 1000);
+    const key = await getSessionSigningKey();
+    const signatureValid = await crypto.subtle.verify('HMAC', key, signature, encoder.encode(parts[0]));
+    if (!signatureValid) return false;
+
+    const payload = JSON.parse(decoder.decode(payloadBytes));
+    const now = Math.floor(Date.now() / 1000);
+    return payload?.version === 1 &&
+      Number.isFinite(payload.expiresAt) && payload.expiresAt > now &&
+      typeof payload.nonce === 'string' && payload.nonce.length >= 20;
   } catch (_) {
     return false;
   }

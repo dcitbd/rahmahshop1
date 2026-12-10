@@ -38,16 +38,11 @@ Deploy command `npx wrangler deploy`-ই থাকবে। এবার root-�
 
 - একেবারে নতুন স্টোর হলে: `id` লাইন ছাড়া প্রথম deploy দিন। বর্তমান Wrangler 4.x স্বয়ংক্রিয়ভাবে KV namespace provision করতে পারে। Deploy সফল হওয়ার পর Worker → Settings → Bindings-এ `RAHMAH_KV` আছে কি না নিশ্চিত করুন।
 
-## ৪) Admin Secrets
+## ৪) Admin Password (KV ডেটাবেসে স্বয়ংক্রিয়ভাবে তৈরি)
 
-Cloudflare Dashboard → Workers & Pages → `rahmahshop` → Settings → Variables and Secrets:
+আলাদা `ADMIN_PASSWORD` বা `ADMIN_SESSION_SECRET` Cloudflare Secret যোগ করতে হবে না। প্রথমবার Admin Login করলে Worker বিদ্যমান `RAHMAH_KV` namespace-এ `rahmah-admin-credentials-v1` নামে আলাদা private record তৈরি করবে। ডিফল্ট পাসওয়ার্ড `Rahmah2026`; এটি plain text হিসেবে নয়, random salt-সহ PBKDF2-SHA-256 hash হিসেবে সংরক্ষিত হয়। Admin session-এর জন্যও ১২ ঘণ্টা মেয়াদি random session record একই KV-তে রাখা হয়; আলাদা session secret লাগে না। আগের সংস্করণের পুরোনো `PBKDF2-SHA256` credential record পাওয়া গেলে প্রথম লগইনে সেটি স্বয়ংক্রিয়ভাবে নতুন format-এ migrate করে পাসওয়ার্ড `Rahmah2026` করা হবে।
 
-Production environment-এ দুটি Secret যোগ করুন:
-
-- `ADMIN_PASSWORD` — নতুন শক্তিশালী Admin password
-- `ADMIN_SESSION_SECRET` — অন্তত ৩২ অক্ষরের random secret
-
-Secret-এর আসল মান GitHub-এ বা কোনো কোড ফাইলে লিখবেন না। Secret যোগ করার পর আবার Deploy দিন।
+`RAHMAH_KV` binding অবশ্যই ঠিক থাকতে হবে এবং আগের স্টোরের একই namespace ব্যবহার করতে হবে।
 
 ## ৫) Deploy-এর পর যাচাই
 
@@ -55,7 +50,7 @@ Secret-এর আসল মান GitHub-এ বা কোনো কোড ফ�
 
 1. `/api/store` — JSON-এ `kvAvailable: true` থাকা উচিত। প্রথমবার KV খালি থাকলে `data: null` স্বাভাবিক।
 2. `/api/admin-session` — Login করার আগে `authenticated: false` স্বাভাবিক।
-3. `/admin.html` — Admin page লোড হবে। Secret সেট করার পর Admin login করুন।
+3. `/admin.html` — Admin page লোড হবে। ডিফল্ট পাসওয়ার্ড `Rahmah2026` দিয়ে Admin login করুন।
 4. Admin থেকে Product add/edit করে হোমপেজ অন্য ব্রাউজারে খুলে পরীক্ষা করুন।
 
 প্রথমবার স্টোর ডেটা initialize করতে Admin Panel-এ একবার Login ও Save করুন। অন্য ব্রাউজার এরপর একই KV-র ডেটা পড়বে।

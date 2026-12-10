@@ -42,9 +42,9 @@
           <input type="password" id="adminPassInput" class="form-control form-control-lg" placeholder="পাসওয়ার্ড লিখুন..." required>
         </div>
         <div id="loginError" class="alert alert-danger py-2 small d-none">
-          পাসওয়ার্ড সঠিক নয়, অথবা Cloudflare-এর ADMIN_PASSWORD সেট করা হয়নি।
+          পাসওয়ার্ড সঠিক নয়, অথবা ডেটাবেস সংযোগ পাওয়া যায়নি।
         </div>
-        <p class="small text-muted mb-3">নিরাপত্তার জন্য এডমিন পাসওয়ার্ড Cloudflare Worker-এর Variables and Secrets-এ সেট করা থাকে।</p>
+        <p class="small text-muted mb-3">এডমিন পাসওয়ার্ড সাইটের ব্যক্তিগত ডেটাবেসে নিরাপদ hash হিসেবে সংরক্ষিত থাকে।</p>
         <button type="submit" class="btn btn-emerald btn-lg w-100 mb-3">
           <i class="fa-solid fa-right-to-bracket me-2"></i>লগইন করুন
         </button>
@@ -405,7 +405,7 @@
                 </div>
                 <div class="alert alert-info small mt-3 mb-0">
                   <i class="fa-solid fa-shield-halved me-1"></i>
-                  এডমিন পাসওয়ার্ড ব্রাউজারে বা শপ ডেটায় রাখা হয় না। পরিবর্তন করতে Cloudflare Workers & Pages → rahmahshop → Settings → Variables and Secrets-এ <code>ADMIN_PASSWORD</code> আপডেট করুন।
+                  এডমিন পাসওয়ার্ড ব্রাউজারে বা প্রকাশ্য শপ ডেটায় রাখা হয় না; এটি একই Cloudflare KV ডেটাবেসের আলাদা সুরক্ষিত রেকর্ডে hash আকারে থাকে। পাসওয়ার্ড যাচাইয়ের জন্য আলাদা Cloudflare Secret প্রয়োজন নেই।
                 </div>
                 <button type="submit" class="btn btn-emerald mt-4 px-4">সেটিংস সংরক্ষণ করুন</button>
               </form>

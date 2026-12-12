@@ -14,7 +14,7 @@ binding = "ASSETS"
 run_worker_first = ["/api/*"]
 not_found_handling = "404-page"
 
-# KV storage used by the shared shop database.
+# KV storage used by the shop database and a separate private admin-auth record.
 # Option A (new store): leave `id` omitted; Wrangler can provision a namespace.
 # Option B (existing store/data): add `id = "YOUR_EXISTING_NAMESPACE_ID"` below.
 [[kv_namespaces]]

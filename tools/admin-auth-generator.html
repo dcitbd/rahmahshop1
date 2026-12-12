@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rahmah Shop — Admin Password Record Generator</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17231f;background:#f4f7f5}
+    *{box-sizing:border-box}body{margin:0;padding:28px 16px}.card{max-width:680px;margin:0 auto;background:#fff;padding:26px;border:1px solid #dbe5df;border-radius:16px;box-shadow:0 12px 34px #10251a0c}
+    h1{font-size:23px;margin:0 0 8px}p{line-height:1.65;color:#53635b}.field{display:block;font-weight:650;margin:18px 0 7px}input,textarea{width:100%;padding:12px;border:1px solid #cbd8d0;border-radius:9px;font:inherit}textarea{min-height:230px;font-family:ui-monospace,monospace;font-size:12px;white-space:pre;overflow:auto}button{border:0;border-radius:9px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer;background:#146c43;color:#fff;margin:16px 8px 0 0}button.secondary{background:#e9f0ec;color:#173b2a}.note{padding:12px 14px;border-radius:10px;background:#eff7f1;font-size:14px}.error{color:#b42318;min-height:22px}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Rahmah Shop — Admin Password Setup</h1>
+    <p>প্রথমবারের Admin password তৈরি করুন। পাসওয়ার্ডটি আপনার ব্রাউজারেই PBKDF2-SHA-256 দিয়ে hash হবে। কোনো সার্ভার বা ওয়েবসাইটে পাঠানো হয় না।</p>
+    <div class="note">কমপক্ষে ১২ অক্ষরের শক্তিশালী পাসওয়ার্ড ব্যবহার করুন। এই পেজটি ইন্টারনেট সংযোগ ছাড়াই লোকাল কম্পিউটারে চালানো যায়।</div>
+    <label class="field" for="password">নতুন Admin Password</label>
+    <input id="password" type="password" minlength="12" autocomplete="new-password" placeholder="কমপক্ষে ১২ অক্ষর">
+    <label class="field" for="confirm">পাসওয়ার্ড নিশ্চিত করুন</label>
+    <input id="confirm" type="password" minlength="12" autocomplete="new-password" placeholder="একই পাসওয়ার্ড আবার লিখুন">
+    <div id="error" class="error" role="alert"></div>
+    <button id="generate" type="button">Database Record তৈরি করুন</button>
+    <label class="field" for="record">KV Database-এ সংরক্ষণের JSON Record</label>
+    <textarea id="record" readonly placeholder="তৈরি হলে এখানে JSON দেখাবে..."></textarea>
+    <button id="copy" class="secondary" type="button">JSON Copy করুন</button>
+    <p>Cloudflare Dashboard → Workers & Pages → Storage & Databases → KV → আপনার <b>RAHMAH_KV</b> Namespace → Add entry। Key হিসেবে <code>rahmah-admin-auth-v1</code> এবং Value হিসেবে উপরের সম্পূর্ণ JSON দিন।</p>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function base64(bytes) {
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return btoa(binary);
+    }
+    $('generate').addEventListener('click', async () => {
+      const password = $('password').value;
+      const confirm = $('confirm').value;
+      $('error').textContent = '';
+      $('record').value = '';
+      if (!crypto?.subtle) { $('error').textContent = 'এই ব্রাউজারে Web Crypto পাওয়া যাচ্ছে না। আধুনিক Chrome/Edge দিয়ে ফাইলটি খুলুন।'; return; }
+      if (password.length < 12) { $('error').textContent = 'পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।'; return; }
+      if (password !== confirm) { $('error').textContent = 'দুটি পাসওয়ার্ড মিলছে না।'; return; }
+      $('generate').disabled = true;
+      $('generate').textContent = 'তৈরি হচ্ছে...';
+      try {
+        const iterations = 310000;
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const sessionSecret = crypto.getRandomValues(new Uint8Array(32));
+        const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+        const hash = new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations,hash:'SHA-256'}, material, 256));
+        const record = {
+          version: 1,
+          algorithm: 'PBKDF2-SHA-256',
+          iterations,
+          salt: base64(salt),
+          passwordHash: base64(hash),
+          sessionSecret: base64(sessionSecret),
+          updatedAt: new Date().toISOString()
+        };
+        $('record').value = JSON.stringify(record, null, 2);
+        $('password').value = '';
+        $('confirm').value = '';
+      } catch (error) {
+        $('error').textContent = 'Record তৈরি করা যায়নি: ' + (error?.message || 'Unknown error');
+      } finally {
+        $('generate').disabled = false;
+        $('generate').textContent = 'Database Record তৈরি করুন';
+      }
+    });
+    $('copy').addEventListener('click', async () => {
+      if (!$('record').value) { $('error').textContent = 'আগে Database Record তৈরি করুন।'; return; }
+      try { await navigator.clipboard.writeText($('record').value); $('error').textContent = 'JSON কপি হয়েছে।'; }
+      catch (_) { $('record').select(); document.execCommand('copy'); $('error').textContent = 'JSON কপি করা হয়েছে।'; }
+    });
+  </script>
+</body>
+</html>

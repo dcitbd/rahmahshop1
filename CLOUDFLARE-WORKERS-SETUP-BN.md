@@ -38,16 +38,20 @@ Deploy command `npx wrangler deploy`-ই থাকবে। এবার root-�
 
 - একেবারে নতুন স্টোর হলে: `id` লাইন ছাড়া প্রথম deploy দিন। বর্তমান Wrangler 4.x স্বয়ংক্রিয়ভাবে KV namespace provision করতে পারে। Deploy সফল হওয়ার পর Worker → Settings → Bindings-এ `RAHMAH_KV` আছে কি না নিশ্চিত করুন।
 
-## ৪) Admin Secrets
+## ৪) Admin Password — Cloudflare KV Database-এ
 
-Cloudflare Dashboard → Workers & Pages → `rahmahshop` → Settings → Variables and Secrets:
+এই সংস্করণে `ADMIN_PASSWORD` বা `ADMIN_SESSION_SECRET` Worker Variables/Secrets-এ রাখার প্রয়োজন নেই। Admin password-এর PBKDF2 hash এবং session signing key একই `RAHMAH_KV` namespace-এ আলাদা private record হিসেবে থাকবে। পাবলিক `/api/store` endpoint এই record প্রকাশ করে না।
 
-Production environment-এ দুটি Secret যোগ করুন:
+প্রথমবার একবার সেটআপ করুন:
 
-- `ADMIN_PASSWORD` — নতুন শক্তিশালী Admin password
-- `ADMIN_SESSION_SECRET` — অন্তত ৩২ অক্ষরের random secret
+1. ZIP Extract করে `tools/admin-auth-generator.html` ফাইলটি আপনার কম্পিউটারে Chrome/Edge দিয়ে খুলুন। এটি কোনো সার্ভারে পাসওয়ার্ড পাঠায় না।
+2. কমপক্ষে ১২ অক্ষরের Admin password দুইবার লিখে `Database Record তৈরি করুন` চাপুন। তৈরি হওয়া JSON কপি করুন।
+3. Cloudflare Dashboard → Storage & Databases → KV → `RAHMAH_KV`-এর সঙ্গে যুক্ত আপনার আসল KV namespace খুলুন → Add entry।
+4. **Key:** `rahmah-admin-auth-v1`
+5. **Value:** Generator থেকে পাওয়া সম্পূর্ণ JSON paste করে Save করুন।
+6. Worker-এ `RAHMAH_KV` binding ওই একই namespace-এ যুক্ত আছে নিশ্চিত করুন। এরপর `/admin.html` থেকে লগইন করুন।
 
-Secret-এর আসল মান GitHub-এ বা কোনো কোড ফাইলে লিখবেন না। Secret যোগ করার পর আবার Deploy দিন।
+পাসওয়ার্ড পরিবর্তন/রিসেট করতে একই Generator দিয়ে নতুন Record তৈরি করে একই Key-এর Value Replace করুন। নতুন Record বসালে পুরোনো Admin session-ও বাতিল হবে। JSON Record নিরাপদে রাখুন; এটি হারালে একই Generator দিয়ে নতুন Record তৈরি করে KV-তে Replace করতে পারবেন।
 
 ## ৫) Deploy-এর পর যাচাই
 
@@ -55,7 +59,7 @@ Secret-এর আসল মান GitHub-এ বা কোনো কোড ফ�
 
 1. `/api/store` — JSON-এ `kvAvailable: true` থাকা উচিত। প্রথমবার KV খালি থাকলে `data: null` স্বাভাবিক।
 2. `/api/admin-session` — Login করার আগে `authenticated: false` স্বাভাবিক।
-3. `/admin.html` — Admin page লোড হবে। Secret সেট করার পর Admin login করুন।
+3. KV-তে `rahmah-admin-auth-v1` record যোগ করার পর `/admin.html` থেকে Admin login করুন।
 4. Admin থেকে Product add/edit করে হোমপেজ অন্য ব্রাউজারে খুলে পরীক্ষা করুন।
 
 প্রথমবার স্টোর ডেটা initialize করতে Admin Panel-এ একবার Login ও Save করুন। অন্য ব্রাউজার এরপর একই KV-র ডেটা পড়বে।

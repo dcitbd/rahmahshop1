@@ -2,7 +2,7 @@ import { isAdminRequest } from '../_lib/auth.js';
 import { jsonResponse, readStore, storageError, writeStore, normalizeStore } from '../_lib/store.js';
 
 export async function onRequestGet({ request, env }) {
-  if (!(await isAdminRequest(request))) {
+  if (!(await isAdminRequest(request, env))) {
     return jsonResponse({ ok: false, code: 'UNAUTHORIZED', message: 'সেশন শেষ হয়েছে। আবার এডমিন লগইন করুন।' }, 401);
   }
   try {
@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!(await isAdminRequest(request))) {
+  if (!(await isAdminRequest(request, env))) {
     return jsonResponse({ ok: false, code: 'UNAUTHORIZED', message: 'সেশন শেষ হয়েছে। আবার এডমিন লগইন করুন।' }, 401);
   }
   let body;

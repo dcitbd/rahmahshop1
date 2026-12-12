@@ -45,9 +45,24 @@ export default {
           passThroughOnException: ctx?.passThroughOnException?.bind(ctx)
         });
       } catch (error) {
-        console.error('Rahmah Shop API failure:', error?.message || error);
+        // Keep secrets and request bodies out of logs, but preserve the stack
+        // trace so Cloudflare Observability can reveal the actual failure.
+        const requestId = request.headers.get('cf-ray') || 'unavailable';
+        console.error('Rahmah Shop API failure:', {
+          path: url.pathname,
+          method: request.method,
+          requestId,
+          name: error?.name || 'Error',
+          message: error?.message || String(error),
+          stack: error?.stack || ''
+        });
         return jsonResponse(
-          { ok: false, code: 'INTERNAL_ERROR', message: 'সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।' },
+          {
+            ok: false,
+            code: 'INTERNAL_ERROR',
+            message: 'সার্ভারে সমস্যা হয়েছে। Cloudflare Worker Logs-এ বিস্তারিত দেখুন।',
+            requestId
+          },
           500
         );
       }

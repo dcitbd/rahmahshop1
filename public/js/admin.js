@@ -142,17 +142,10 @@
     try {
       await RahmahStore.adminLogin(pass);
       $('#adminPassInput').value = '';
-      $('#adminPassInput').type = 'password';
-      const passToggle = $('#toggleAdminPass');
-      if (passToggle) {
-        passToggle.innerHTML = '<i class="fa-solid fa-eye" aria-hidden="true"></i>';
-        passToggle.setAttribute('aria-label', 'পাসওয়ার্ড দেখান');
-        passToggle.setAttribute('aria-pressed', 'false');
-      }
       errorBox.classList.add('d-none');
       await checkAuth();
     } catch (error) {
-      errorBox.textContent = error.message || 'লগইন করা যায়নি। আবার চেষ্টা করুন।';
+      errorBox.textContent = error.message || 'লগইন করা যায়নি। পাসওয়ার্ড ও Cloudflare সেটিংস পরীক্ষা করুন।';
       errorBox.classList.remove('d-none');
     }
   }
@@ -1447,19 +1440,6 @@
 
     $('#adminLoginForm')?.addEventListener('submit', handleLogin);
     $('#adminLogoutBtn')?.addEventListener('click', handleLogout);
-
-    const adminPassInput = $('#adminPassInput');
-    const toggleAdminPass = $('#toggleAdminPass');
-    toggleAdminPass?.addEventListener('click', () => {
-      if (!adminPassInput) return;
-      const reveal = adminPassInput.type === 'password';
-      adminPassInput.type = reveal ? 'text' : 'password';
-      toggleAdminPass.innerHTML = reveal
-        ? '<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>'
-        : '<i class="fa-solid fa-eye" aria-hidden="true"></i>';
-      toggleAdminPass.setAttribute('aria-label', reveal ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান');
-      toggleAdminPass.setAttribute('aria-pressed', String(reveal));
-    });
 
     $$('.admin-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));

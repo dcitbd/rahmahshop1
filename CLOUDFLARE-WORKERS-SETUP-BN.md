@@ -1,41 +1,68 @@
-# Rahmah Shop — Cloudflare Workers Setup (বাংলা)
+# Rahmah Shop — Cloudflare Workers Deploy (বাংলা)
 
-## ১) GitHub Repository
+এই সংস্করণটি **Cloudflare Workers Builds**-এর জন্য তৈরি। আপনার Build Log-এ `npx wrangler deploy` চলছে, তাই এবার Pages Functions নয়—Pages-এর API handler-গুলোকে সরাসরি Worker API route-এ রূপান্তর করা হয়েছে।
 
-Repository-তে এই ZIP-এর সব ফাইল Replace করে `main` branch-এ push করুন।
+## ১) GitHub-এ কী থাকবে
 
-## ২) Cloudflare Workers Builds
+ZIP Extract করে সব ফাইল Repository root-এ আপলোড/replace করুন। Root-এ এই ফাইলগুলো থাকা জরুরি:
 
-- Build command: `npm install` (প্রজেক্টে dependency না থাকলে ফাঁকা রাখা যেতে পারে)
+- `wrangler.toml`
+- `worker.js`
+- `public/` (index.html, admin.html, css, js, assets, 404.html, _headers)
+- `src/api/` (API route ও shared auth/storage modules)
+
+এই সংস্করণে top-level `functions/`, `wrangler.json`, `wrangler.jsonc`, `prepare-worker-layout.sh` নেই।
+
+## ২) Workers Builds সেটিংস
+
+Cloudflare Dashboard → Workers & Pages → `rahmahshop` → Settings → Build:
+
+- Root directory: `/` (repository root)
+- Build command: ফাঁকা রাখুন
 - Deploy command: `npx wrangler deploy`
 - Production branch: `main`
 
-Deploy command `npx wrangler deploy`-ই থাকবে। root-এ `wrangler.toml` ও `worker.js` আছে এবং `functions/` নেই, তাই Pages auto-detection conflict হবে না।
+Deploy command `npx wrangler deploy`-ই থাকবে। এবার root-এ `wrangler.toml` ও `worker.js` আছে এবং `functions/` নেই, তাই Pages auto-detection conflict আর হবে না।
 
-## ৩) KV Binding — শপের ডেটার জন্য
+## ৩) KV Binding
 
-`RAHMAH_KV` binding প্রোডাক্ট, ভেরিয়েন্ট, সেটিংস, স্টক ও অর্ডার একাধিক ব্রাউজারে শেয়ার করার জন্য প্রয়োজন।
+`wrangler.toml`-এ `RAHMAH_KV` binding ঘোষণা করা আছে।
 
-- আগের ডেটা রাখতে হলে Cloudflare Worker-এর `RAHMAH_KV` binding-এ আগের KV namespace-টিই যুক্ত রাখুন। নতুন namespace দিলে পুরোনো পণ্য/অর্ডার সেখানে পাওয়া যাবে না।
-- নতুন স্টোর হলে Cloudflare KV namespace তৈরি করে Worker Settings → Bindings-এ `RAHMAH_KV` নামে যুক্ত করুন; প্রয়োজন হলে namespace ID `wrangler.toml`-এ দিন।
+- আপনার আগের Cloudflare KV namespace-এ গুরুত্বপূর্ণ ডেটা থাকলে: Cloudflare Dashboard থেকে সেই namespace-এর ID কপি করে `wrangler.toml`-এর `[[kv_namespaces]]` অংশে এই লাইন যোগ করুন:
 
-## ৪) Admin Password
+  ```toml
+  id = "আপনার_আগের_KV_NAMESPACE_ID"
+  ```
 
-ডিফল্ট Admin password হলো `Rahmah2026`। লগইন যাচাই ও ১২ ঘণ্টার session cookie-এর জন্য `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` বা `RAHMAH_KV` ব্যবহার হয় না। তাই Admin login password যাচাইয়ের জন্য Cloudflare Variables/Secrets বা KV record তৈরি করার প্রয়োজন নেই।
+  **অবশ্যই আগের namespace-এর ID ব্যবহার করবেন**, নতুন namespace নয়—তা না হলে আগের প্রোডাক্ট/অর্ডার পাওয়া যাবে না।
 
-পাসওয়ার্ডের PBKDF2 hash ও session signing material Worker-এর `src/api/_lib/auth.js`-এ রয়েছে। এই কারণে GitHub repository অবশ্যই Private রাখুন এবং কোডে থাকা session signing material কাউকে দেবেন না। পাসওয়ার্ড বদলাতে হলে ওই ফাইলে নতুন পাসওয়ার্ডের salted PBKDF2 hash তৈরি করে update করতে হবে।
+- একেবারে নতুন স্টোর হলে: `id` লাইন ছাড়া প্রথম deploy দিন। বর্তমান Wrangler 4.x স্বয়ংক্রিয়ভাবে KV namespace provision করতে পারে। Deploy সফল হওয়ার পর Worker → Settings → Bindings-এ `RAHMAH_KV` আছে কি না নিশ্চিত করুন।
 
-**গুরুত্বপূর্ণ:** Admin login KV ছাড়াই সম্ভব; কিন্তু পণ্য, অর্ডার, স্টক ও সেটিংসের cloud sync এখনও `RAHMAH_KV` binding-এর ওপর নির্ভরশীল। KV binding না থাকলে Admin login হবে, তবে cloud data load/save হবে না এবং সাইটের shared data/order functions স্বাভাবিকভাবে কাজ করবে না।
+## ৪) Admin Secrets
+
+Cloudflare Dashboard → Workers & Pages → `rahmahshop` → Settings → Variables and Secrets:
+
+Production environment-এ দুটি Secret যোগ করুন:
+
+- `ADMIN_PASSWORD` — নতুন শক্তিশালী Admin password
+- `ADMIN_SESSION_SECRET` — অন্তত ৩২ অক্ষরের random secret
+
+Secret-এর আসল মান GitHub-এ বা কোনো কোড ফাইলে লিখবেন না। Secret যোগ করার পর আবার Deploy দিন।
 
 ## ৫) Deploy-এর পর যাচাই
 
-1. `/admin.html` খুলুন।
-2. `Rahmah2026` দিয়ে লগইন করুন।
-3. পণ্য ও অর্ডার একাধিক ব্রাউজারে sync করার জন্য `/api/store`-এ `kvAvailable: true` নিশ্চিত করুন।
+আপনার Worker URL ব্যবহার করে পরীক্ষা করুন:
+
+1. `/api/store` — JSON-এ `kvAvailable: true` থাকা উচিত। প্রথমবার KV খালি থাকলে `data: null` স্বাভাবিক।
+2. `/api/admin-session` — Login করার আগে `authenticated: false` স্বাভাবিক।
+3. `/admin.html` — Admin page লোড হবে। Secret সেট করার পর Admin login করুন।
+4. Admin থেকে Product add/edit করে হোমপেজ অন্য ব্রাউজারে খুলে পরীক্ষা করুন।
+
+প্রথমবার স্টোর ডেটা initialize করতে Admin Panel-এ একবার Login ও Save করুন। অন্য ব্রাউজার এরপর একই KV-র ডেটা পড়বে।
 
 ## ৬) গুরুত্বপূর্ণ
 
 - Pages Project-এর Build Output Directory/Pages deploy settings এই Worker build-এ প্রযোজ্য নয়। আপনি Workers Builds ব্যবহার করছেন।
-- `functions/` ফোল্ডার Repository root-এ যোগ করবেন না। API এখন `src/api/routes/` থেকে Worker dispatch করে।
+- `functions/` ফোল্ডার আবার Repository root-এ ফিরিয়ে দেবেন না। API এখন `src/api/routes/` থেকে Worker dispatch করে।
 - `public/`-এর ভেতরকার `_headers` Workers Static Assets দ্বারা সমর্থিত।
-- Custom domain/route আগে থেকেই থাকলে deployment শেষে Worker-এর Routes/Custom Domains যাচাই করুন।
+- এই Worker deploy-টি `rahmahshop` Worker নাম ব্যবহার করে। Custom domain/route আগে থেকেই থাকলে deployment শেষে Worker-এর Routes/Custom Domains যাচাই করুন।
